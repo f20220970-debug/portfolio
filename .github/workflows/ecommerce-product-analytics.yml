@@ -1,0 +1,30 @@
+name: ecommerce-product-analytics
+'on':
+  push:
+    paths:
+    - ecommerce-product-analytics/**
+    - .github/workflows/ecommerce-product-analytics.yml
+  pull_request:
+    paths:
+    - ecommerce-product-analytics/**
+    - .github/workflows/ecommerce-product-analytics.yml
+  workflow_dispatch: null
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: ecommerce-product-analytics/requirements.txt
+    - name: Install packages
+      run: pip install -r requirements.txt
+    - name: Test metric and A/B-test functions
+      run: pytest -q
+    - name: Rebuild analysis from committed data
+      run: python run.py
+    defaults:
+      run:
+        working-directory: ecommerce-product-analytics
