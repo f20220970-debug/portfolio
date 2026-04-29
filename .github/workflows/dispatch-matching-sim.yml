@@ -1,0 +1,29 @@
+name: dispatch-matching-sim
+'on':
+  push:
+    paths:
+    - dispatch-matching-sim/**
+    - .github/workflows/dispatch-matching-sim.yml
+  pull_request:
+    paths:
+    - dispatch-matching-sim/**
+    - .github/workflows/dispatch-matching-sim.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: dispatch-matching-sim/requirements.txt
+    - run: pip install -r requirements.txt
+    - name: Run the analysis end to end
+      run: python sim.py
+    - name: Run the tests
+      run: pytest -q
+    defaults:
+      run:
+        working-directory: dispatch-matching-sim
