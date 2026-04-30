@@ -1,0 +1,28 @@
+name: ev-market-sizing
+'on':
+  push:
+    paths:
+    - ev-market-sizing/**
+    - .github/workflows/ev-market-sizing.yml
+  pull_request:
+    paths:
+    - ev-market-sizing/**
+    - .github/workflows/ev-market-sizing.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: ev-market-sizing/requirements.txt
+    - name: Install packages
+      run: pip install -r requirements.txt
+    - name: Audit workbook formulas against the Python model
+      run: pytest -q
+    defaults:
+      run:
+        working-directory: ev-market-sizing
