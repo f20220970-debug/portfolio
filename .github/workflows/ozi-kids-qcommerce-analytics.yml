@@ -1,0 +1,25 @@
+name: ozi-kids-qcommerce-analytics
+'on':
+  push:
+    paths:
+    - ozi-kids-qcommerce-analytics/**
+    - .github/workflows/ozi-kids-qcommerce-analytics.yml
+  pull_request:
+    paths:
+    - ozi-kids-qcommerce-analytics/**
+    - .github/workflows/ozi-kids-qcommerce-analytics.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt
+    - run: python src/get_data.py
+    - run: pytest -q
+    defaults:
+      run:
+        working-directory: ozi-kids-qcommerce-analytics
