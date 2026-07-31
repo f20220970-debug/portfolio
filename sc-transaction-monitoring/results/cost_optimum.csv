@@ -1,0 +1,4 @@
+review_cost_per_alert,best_alert_budget,frauds_caught,pct_of_frauds_caught,net_saving
+2.0,400,156,73.9,16248.18
+4.0,400,156,73.9,15448.18
+8.0,400,156,73.9,13848.18

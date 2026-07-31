@@ -1,0 +1,24 @@
+name: sc-transaction-monitoring
+'on':
+  push:
+    paths:
+    - sc-transaction-monitoring/**
+    - .github/workflows/sc-transaction-monitoring.yml
+  pull_request:
+    paths:
+    - sc-transaction-monitoring/**
+    - .github/workflows/sc-transaction-monitoring.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt
+    - run: pytest -q
+    defaults:
+      run:
+        working-directory: sc-transaction-monitoring

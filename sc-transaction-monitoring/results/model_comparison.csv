@@ -1,0 +1,4 @@
+model,validation_avg_precision,test_roc_auc,test_avg_precision,accuracy_if_flag_nothing_pct
+rule: flag the largest amounts,0.0025,0.4392,0.0018,99.85
+logistic regression (the usual challenger),0.7119,0.922,0.612,99.85
+gradient boosting,0.6428,0.914,0.7063,99.85

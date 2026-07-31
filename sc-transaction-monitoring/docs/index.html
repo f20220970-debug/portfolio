@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transaction monitoring: catching fraud inside an alert budget</title><style>:root{--bg:#f7f6f3;--card:#fff;--ink:#1f2328;--mut:#667085;--line:#e4e2dc;--acc:#1f4e79;--bad:#c2410c;--good:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2126;--ink:#e8e8e6;--mut:#9aa3af;--line:#2d3138;--acc:#7fb3e6;--bad:#f59e6b;--good:#6ad08a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:920px;margin:auto;padding:24px 16px 56px}h1{font-size:26px;margin:0 0 6px;line-height:1.2}h2{font-size:19px;margin:28px 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.kpi b{display:block;font-size:26px;color:var(--acc)}.kpi span{color:var(--mut);font-size:14px}
+img{max-width:100%;border-radius:8px;background:#fff}textarea,input[type=text]{width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:8px 8px 0 0}button.alt{background:transparent;color:var(--acc)}
+input[type=range]{width:100%}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;margin:2px 4px 2px 0;border:1px solid var(--line)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.good{color:var(--good);border-color:var(--good)}
+.big{font-size:28px;font-weight:700;color:var(--acc)}.note{color:var(--mut);font-size:13px}a{color:var(--acc)}.wrap{overflow-x:auto}</style></head><body><main><h1>Transaction monitoring: catching fraud inside an alert budget</h1><p class="sub">A fraud model judged the way a monitoring team actually uses it. Built for Standard Chartered's PS-II internship.</p><div class="card kpis"><div class="kpi"><b>47 of 50</b><span>alerts are real fraud when the team reviews only the top 50 of the day</span></div><div class="kpi"><b>62%</b><span>of the day's fraud caught within 200 alerts, out of 140,021 transactions</span></div><div class="kpi"><b>0</b><span>frauds the 'flag the largest amounts' rule finds in its first 200 alerts</span></div><div class="kpi"><b>284,807</b><span>real transactions; frauds are 0.17% of them</span></div></div>
+<h2>Try it: how big should the alert budget be?</h2><div class="card">
+<label for="k">Alerts your team can review in a day: <b id="kv"></b></label>
+<input id="k" type="range" min="25" max="1600" step="25" value="200">
+<div class="kpis" style="margin-top:8px">
+<label>Cost to review one alert<input type="text" id="rc" value="4"></label>
+<label>Value of a missed fraud (× amount)<input type="text" id="mm" value="1"></label></div>
+<div id="o" style="margin-top:12px"></div>
+<p class="note">Measured on the second day, which the model never saw. Review cost is an input, not data.</p></div>
+<h2>Model vs the rule a bank starts with</h2><div class="card wrap"><table>
+<tr><th>Alerts reviewed</th><th>Frauds caught</th><th>Alerts that are real fraud</th><th>Share of the day's fraud</th><th>"Largest amounts" rule</th></tr><tr><td>50</td><td>47</td><td>94%</td><td>22%</td><td>0</td></tr><tr><td>100</td><td>83</td><td>83%</td><td>39%</td><td>0</td></tr><tr><td>200</td><td>131</td><td>66%</td><td>62%</td><td>0</td></tr><tr><td>400</td><td>156</td><td>39%</td><td>74%</td><td>1</td></tr><tr><td>800</td><td>163</td><td>20%</td><td>77%</td><td>2</td></tr><tr><td>1600</td><td>165</td><td>10%</td><td>78%</td><td>5</td></tr></table></div>
+<h2>Validation checks</h2><div class="card"><img src="results.png" alt="Charts: fraud caught, precision, calibration, drift"></div>
+<p class="note">Built by Pavitra Seth (BITS Pilani). Public data used as a stand-in; not affiliated with the company. Code and method: see the repository README.</p></main><script>const P=[{"k": 50, "f": 47, "v": 2603.42}, {"k": 100, "f": 83, "v": 5271.56}, {"k": 200, "f": 131, "v": 13692.04}, {"k": 400, "f": 156, "v": 17048.18}, {"k": 800, "f": 163, "v": 17354.15}, {"k": 1600, "f": 165, "v": 17396.13}];const PSI=0.1826;
+function near(k){let b=P[0];for(const p of P)if(Math.abs(p.k-k)<Math.abs(b.k-k))b=p;return b}
+function go(){const k=+document.getElementById('k').value,rc=+document.getElementById('rc').value,mm=+document.getElementById('mm').value;
+ document.getElementById('kv').textContent=k;const p=near(k);
+ const net=p.v*mm-p.k*rc;
+ document.getElementById('o').innerHTML=`<p><span class="big">${p.f} frauds caught</span> <span class="note">from ${p.k} alerts reviewed</span></p>
+ <p>That is <b>${(100*p.f/p.k).toFixed(0)}%</b> of alerts being real fraud, and <b>${p.v.toFixed(0)}</b> of fraud value stopped.</p>
+ <p>Net of review cost: <b>${net.toFixed(0)}</b></p>`}
+document.getElementById('k').oninput=go;document.getElementById('rc').oninput=go;document.getElementById('mm').oninput=go;go();</script></body></html>
