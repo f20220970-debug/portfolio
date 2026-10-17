@@ -1,0 +1,46 @@
+name: call-insights-console
+'on':
+  push:
+    paths:
+    - call-insights-console/**
+    - .github/workflows/call-insights-console.yml
+  pull_request:
+    paths:
+    - call-insights-console/**
+    - .github/workflows/call-insights-console.yml
+  workflow_dispatch: null
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: call-insights-console/agent
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: call-insights-console/agent/requirements.txt
+    - run: pip install -r requirements.txt
+    - name: Agent tool-calling tests (TestModel and scripted FunctionModel, no API
+        key)
+      run: pytest -q
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: call-insights-console/web
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: call-insights-console/web/package-lock.json
+    - run: npm ci
+    - run: npm run typecheck
+    - run: npm test
+    - run: npm run build
+      env:
+        NEXT_TELEMETRY_DISABLED: '1'
