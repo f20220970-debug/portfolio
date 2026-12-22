@@ -1,0 +1,30 @@
+name: plc-conveyor-reject-station
+'on':
+  push:
+    paths:
+    - plc-conveyor-reject-station/**
+    - .github/workflows/plc-conveyor-reject-station.yml
+  pull_request:
+    paths:
+    - plc-conveyor-reject-station/**
+    - .github/workflows/plc-conveyor-reject-station.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install pytest matplotlib
+    - run: python -m pytest tests/ -q
+    - name: Simulated shift must still produce a readable OEE
+      run: 'cd sim && PYTHONPATH=. python shift.py --minutes 60 --seed 11 --out ../out
+
+        cd .. && python -m analysis.report
+
+        '
+    defaults:
+      run:
+        working-directory: plc-conveyor-reject-station
