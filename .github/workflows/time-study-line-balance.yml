@@ -1,0 +1,27 @@
+name: time-study-line-balance
+'on':
+  push:
+    paths:
+    - time-study-line-balance/**
+    - .github/workflows/time-study-line-balance.yml
+  pull_request:
+    paths:
+    - time-study-line-balance/**
+    - .github/workflows/time-study-line-balance.yml
+  workflow_dispatch: null
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install pytest matplotlib
+    - run: python -m pytest tests/ -q
+    - name: The shipped example must still balance
+      run: python -m tms.cli balance --obs data/EXAMPLE_observations_SYNTHETIC.csv
+        --demand 1200 --minutes 450 --out out
+    defaults:
+      run:
+        working-directory: time-study-line-balance

@@ -1,0 +1,12 @@
+[project]
+name = "time-motion-line-balance"
+version = "1.0.0"
+description = "Stopwatch time study, sample-size adequacy, takt comparison and precedence-respecting line balance"
+requires-python = ">=3.10"
+dependencies = ["matplotlib>=3.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
